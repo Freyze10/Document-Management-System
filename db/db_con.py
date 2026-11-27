@@ -1652,7 +1652,7 @@ def get_all_msds_customers():
 # SERVER colormatch_server
 # OPTIONS (
 #     user 'postgres',
-#     password 'mbpi'
+#     password '**Masterbatch101**'
 # );
 #
 # -- 4. Import the schema or specific table structure into a local foreign table definition
