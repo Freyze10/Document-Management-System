@@ -380,6 +380,39 @@ def create_tables():
     conn.close()
 
 
+
+# ---- 1) new functions ---------------------------------------------------------
+def username_exists(username):
+    """True if an account with this username already exists (upper / lower case does not matter)."""
+    conn = get_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute(f"SELECT 1 FROM tbl_user WHERE LOWER(username) = LOWER(%s) LIMIT 1",
+                    ((username or "").strip(),))
+        return cur.fetchone() is not None
+    finally:
+        cur.close()
+        conn.close()
+
+
+def update_password(username, hashed_password):
+    """Set a new (already hashed) password. Every account with that username is updated,
+    so the duplicate 'Brant' rows stay in step. Returns True if at least one row changed."""
+    conn = get_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute(f"UPDATE tbl_user SET password = %s WHERE LOWER(username) = LOWER(%s)",
+                    (hashed_password, (username or "").strip()))
+        changed = cur.rowcount > 0
+        conn.commit()
+        return changed
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        cur.close()
+        conn.close()
+
 # Create
 def save_msds_sheet(data, section9):
     conn = get_connection()
