@@ -15,7 +15,7 @@ DC = "DC"
 
 _COMMON = {
     "manufactured_label_input":
-        "Masterbatch Philippines, Inc. 24 Diamond Road, Caloocan Industrial Subdivision, Bo. Kaybiga, Caloocan City, Philippines",
+        "Masterbatch Philippines, Inc.\n24 Diamond Road, Caloocan Industrial Subdivision,\nBo. Kaybiga, Caloocan City, Philippines",
     "tel_label_input": "(632) 70023720",
     "facsimile_label_input": "(63) 9088106546",          # printed as "Mobile/Viber No"
     "email_label_input": "sales@polycolor.biz",

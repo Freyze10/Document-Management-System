@@ -388,11 +388,10 @@ def _refresh_usual(self, force=False):
 
 
 def _fill_grid(layout, fields):
-    """label (right aligned, fixed width)  |  field (stretches)"""
-    layout.setHorizontalSpacing(16)
+    """label (left aligned, as wide as the longest label of the group)  |  field (same start for every row)"""
+    layout.setHorizontalSpacing(12)
     layout.setVerticalSpacing(12)
-    layout.setColumnMinimumWidth(0, LABEL_W)
-    layout.setColumnStretch(1, 1)
+    layout.setColumnStretch(1, 1)                       # the field takes all the remaining width
     for r, (label_text, widget) in enumerate(fields):
         if label_text:
             v = Qt.AlignmentFlag.AlignTop if isinstance(widget, QTextEdit) else Qt.AlignmentFlag.AlignVCenter
@@ -401,9 +400,9 @@ def _fill_grid(layout, fields):
             widget._usual_label = lbl                    # so the yellow marker can highlight the label too
             if isinstance(widget, QTextEdit):
                 lbl.setContentsMargins(0, 8, 0, 0)       # line up with the first text line
-            layout.addWidget(lbl, r, 0, Qt.AlignmentFlag.AlignRight | v)
+            layout.addWidget(lbl, r, 0, Qt.AlignmentFlag.AlignLeft | v)
             layout.addWidget(widget, r, 1)
-        else:  # no label: the box spans the whole row
+        else:  # no label: the box spans the whole row (like sections 5 and 6)
             layout.addWidget(widget, r, 0, 1, 2)
         _wire(widget)
 
@@ -707,7 +706,7 @@ def create_form(self):
         ("General Note:", self.hazard_general_note_input),
     ]
     self.hazard_stacked_layout.addWidget(_page(detailed_hazard_fields))  # 0  = DC
-    self.hazard_stacked_layout.addWidget(_page([("General Note:", self.hazard_single_field_input)]))  # 1  = MB
+    self.hazard_stacked_layout.addWidget(_page([("", self.hazard_single_field_input)]))  # 1  = MB
     self.hazard_stacked_layout.currentChanged.connect(lambda _i, s=self.hazard_stacked_layout: _fit_stack(s))
     _fit_stack(self.hazard_stacked_layout)
 
