@@ -51,7 +51,7 @@ _DC = {
         "No adverse health effects during the course of normal industrial handling. If large quantities ingested, seek medical attention.",
     # 5) 6)
     "fire_fighting_media_input":
-        "No fire hazard. Precautions should be taken against static discharge of electricity during powder handling operations",
+        "No fire hazard. Precautions should be taken against static discharge of electricity during powder handling operations.",
     "accidental_release_input":
         "Use any mechanical means to remove powder. Avoid dusting. Prevent entry to natural waterways.",
     # 7) Handling and Storage - detailed
@@ -71,7 +71,7 @@ _DC = {
         "Wear normal protective overalls. Sensitive skin can be protected further by use of barrier cream or moisturizer.",
     "transport_input":
         "This material is not classified as a dangerous good by International Transport regulation.",
-    "other_input": "None",
+    "other_input": "None.",
 }
 
 _MB = {
@@ -90,7 +90,7 @@ _MB = {
     "first_aid_skin_input": "N/A",
     "first_aid_ingestion_input": "N/A",
     # 5) 6)
-    "fire_fighting_media_input": "Water spray, dry powder, foam, carbon dioxide",
+    "fire_fighting_media_input": "Water spray, dry powder, foam, carbon dioxide.",
     "accidental_release_input": "Use any mechanical means to remove pellet. Prevent entry to natural waterways.",
     # 7) Handling / Storage - simplified (storage only)
     "handling_input": "",
@@ -106,7 +106,7 @@ _MB = {
     "skin_protection_input": "None",
     "transport_input":
         "This material is not classified as a dangerous good by the International Transport regulation.",
-    "other_input": "None",
+    "other_input": "None.",
 }
 
 DEFAULTS = {DC: {**_COMMON, **_DC}, MB: {**_COMMON, **_MB}}
@@ -132,6 +132,7 @@ SECTION9 = {
         ("Resin Suitability", "Polyolefin"),
         ("Light fastness (1-8)", ""),
         ("Heat Stability (1-5)", ""),
+        ("Non Toxicity", "Non-toxic, colorant contains no heavy metal"),
         ("Flash Point", "N/A"),
         ("Auto Ignition", "N/A"),
         ("Explosion Property", "N/A"),
