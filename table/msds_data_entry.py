@@ -544,12 +544,13 @@ def _autofill_check(self):
 
 def _autofill_from_previous(self, msds_id):
     """Copy a past record (every box, Section 2 and Section 9) into the form as a NEW entry.
-    Customer and Trade Name stay as typed."""
+    Customer and Trade Name stay as typed. Then tell the user."""
     global current_msds_id
     customer = self.customer_name_input.text()
     trade = self.trade_label_input.text()
 
     load_msds_details(self, msds_id)             # fills all boxes, section 2 and section 9
+    copied_from = self.trade_label_input.text()  # Trade Name of the record that was copied
 
     current_msds_id = None                       # new record, not an edit of the old one
     self.btn_msds_submit.setText("Submit")
@@ -567,6 +568,17 @@ def _autofill_from_previous(self, msds_id):
         _apply_appearance(self)
 
     check_empty_fields(self)
+
+    code = D.product_code_from_trade_name(trade)
+    window_alert.show_message(
+        self, "Fields Pre-filled",
+        f"An existing sheet for this customer and product code was found:\n\n"
+        f"Customer: {customer.strip()}\n"
+        f"Product Code: {code}\n"
+        f"Copied from: {copied_from}\n\n"
+        "All fields, Section 2 and Section 9 were filled with its details.\n"
+        "Please review them and change anything that is different for this product.",
+        icon_type="info")
 
 def _load_msds_details(self, msds_id):
     global current_msds_id
