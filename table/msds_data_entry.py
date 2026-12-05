@@ -11,6 +11,7 @@ from alert import window_alert
 from db import db_con
 from utils import section2_ui
 from utils import msds_defaults as D        # default values of the MB / DC sheet types
+from utils.debounce import setup_finished_typing
 
 current_msds_id = None  # Global variable to store the current MSDS ID
 current_mode = D.DC     # sheet type of the form: D.MB or D.DC (the defaults follow it)
@@ -520,6 +521,52 @@ def load_msds_details(self, msds_id):
     finally:
         _loading = False
 
+def _autofill_check(self):
+    """800 ms after the user stops typing in Customer / Trade Name."""
+    if current_msds_id is not None or _loading:
+        return                                   # a saved record is open: never overwrite it
+    customer = self.customer_name_input.text().strip()
+    code = D.product_code_from_trade_name(self.trade_label_input.text())
+    if not customer or not code:
+        return
+    key = (customer.lower(), code.lower())
+    if key == getattr(self, "_autofill_key", None):
+        return                                   # already looked up / filled for this customer + code
+    try:
+        msds_id = db_con.find_last_msds_id(customer, code)
+    except Exception as e:
+        print(f"[autofill] lookup failed: {e}")  # visible in the console instead of failing silently
+        return
+    self._autofill_key = key
+    if msds_id is not None:
+        _autofill_from_previous(self, msds_id)
+
+
+def _autofill_from_previous(self, msds_id):
+    """Copy a past record (every box, Section 2 and Section 9) into the form as a NEW entry.
+    Customer and Trade Name stay as typed."""
+    global current_msds_id
+    customer = self.customer_name_input.text()
+    trade = self.trade_label_input.text()
+
+    load_msds_details(self, msds_id)             # fills all boxes, section 2 and section 9
+
+    current_msds_id = None                       # new record, not an edit of the old one
+    self.btn_msds_submit.setText("Submit")
+    if hasattr(self, "btn_msds_print"):
+        self.btn_msds_print.setEnabled(False)
+
+    # put back what the user typed, WITHOUT triggering the Appearance rebuild
+    for widget, text in ((self.customer_name_input, customer), (self.trade_label_input, trade)):
+        widget.blockSignals(True)
+        widget.setText(text)
+        widget.blockSignals(False)
+
+    # Appearance: use the color typed in the trade name if there is one, otherwise keep the old record's value
+    if D.appearance_from_trade_name(current_mode, trade) is not None:
+        _apply_appearance(self)
+
+    check_empty_fields(self)
 
 def _load_msds_details(self, msds_id):
     global current_msds_id
@@ -782,6 +829,11 @@ def create_form(self):
     self.trade_label_input.setProperty("_trade_name", True)
     _TradeNameFocus(self.trade_label_input)
     self.trade_label_input.textChanged.connect(lambda _t: _apply_appearance(self))
+    # 800 ms after typing stops in Customer or Trade Name: look for a saved sheet of the same product + customer
+    self._autofill_timers = [  # keep the references, the timers are not parented
+        setup_finished_typing(self, self.trade_label_input, lambda: _autofill_check(self), 800),
+        setup_finished_typing(self, self.customer_name_input, lambda: _autofill_check(self), 800),
+    ]
 
     # the widgets exist now: show the right layout, placeholders and yellow markers for the current type
     _sync_mode_ui(self, current_mode)
@@ -1064,6 +1116,8 @@ def clear_msds_form(self):
     global current_msds_id
     try:
         current_msds_id = None  # Reset the global MSDS ID
+        self._autofill_key = None  # after New Entry / Reset the same product can be auto-filled again
+
         if hasattr(self, 'btn_msds_print'):
             self.btn_msds_print.setEnabled(False)
 

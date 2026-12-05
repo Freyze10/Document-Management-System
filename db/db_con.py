@@ -1182,6 +1182,26 @@ def get_single_msds_data(msds_id):
     return record
 
 
+def find_last_msds_id(customer, product_code):
+    """Newest id of the same customer whose Trade Name ends with product_code (case-insensitive)."""
+    conn = get_connection()
+    cur = conn.cursor()
+    try:
+        cur.execute(r"""
+            SELECT id
+            FROM msds_sheets
+            WHERE UPPER(TRIM(customer_name)) = UPPER(TRIM(%s))
+              AND UPPER((regexp_match(TRIM(trade_name), '(\S+)$'))[1]) = UPPER(%s)
+            ORDER BY id DESC
+            LIMIT 1
+        """, (customer, product_code))
+        row = cur.fetchone()
+        return row[0] if row else None
+    finally:
+        cur.close()
+        conn.close()
+
+
 def get_trade_name_msds(code):
     conn = get_connection()
     cur = conn.cursor()

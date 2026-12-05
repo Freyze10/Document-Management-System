@@ -197,6 +197,12 @@ def color_from_trade_name(text):
     return " ".join((text or "").split()[1:-1])
 
 
+def product_code_from_trade_name(text):
+    """Last word of the Trade Name: 'Masterbatch White AD18850' / 'Masterbatch AD18850' -> 'AD18850'.
+    None while only the prefix is typed."""
+    words = (text or "").split()
+    return words[-1] if len(words) >= 2 else None
+
 def appearance_from_trade_name(mode, text):
     """'Red pellet form' (MB) / 'Red powder form' (DC), or None while there is no color yet."""
     color = color_from_trade_name(text)
